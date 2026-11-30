@@ -6,3 +6,12 @@ cohort:
   max_hmo_months: 0
   # Someone who died mid-year qualifies if covered every month they were alive.
   allow_through_death: true
+
+stays:
+  # Claims that start within this many days of the previous discharge are one stay
+  # (covers interim bills and transfers between hospitals).
+  merge_gap_days: 1
+readmission:
+  window_days: 30
+  # Index stays discharged in the last window_days of the data can't be followed up.
+  data_end: "2010-12-31"
