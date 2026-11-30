@@ -4,10 +4,9 @@ version = "0.1.0"
 description = "Databricks lakehouse pipeline for Medicare FFS claims (CMS DE-SynPUF)"
 requires-python = ">=3.11"
 dependencies = ["pyyaml"]
-dev = ["ruff", "pytest", "pyspark"]
 
 [project.optional-dependencies]
-dev = ["ruff", "pytest"]
+dev = ["ruff", "pytest", "pyspark"]
 
 [build-system]
 requires = ["setuptools>=68"]
