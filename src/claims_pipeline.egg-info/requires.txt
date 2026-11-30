@@ -1,4 +1,6 @@
+pyyaml
 
 [dev]
 ruff
 pytest
+pyspark

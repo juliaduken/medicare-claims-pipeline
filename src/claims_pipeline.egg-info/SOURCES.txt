@@ -1,9 +1,11 @@
 README.md
 pyproject.toml
 src/claims_pipeline/__init__.py
+src/claims_pipeline/ingest.py
 src/claims_pipeline.egg-info/PKG-INFO
 src/claims_pipeline.egg-info/SOURCES.txt
 src/claims_pipeline.egg-info/dependency_links.txt
 src/claims_pipeline.egg-info/requires.txt
 src/claims_pipeline.egg-info/top_level.txt
+tests/test_schemas.py
 tests/test_smoke.py
