@@ -1,0 +1,8 @@
+# Business rules. Change a rule here and log why in docs/decisions.md.
+cohort:
+  # Standard FFS analytic cohort: full Part A and B, no Medicare Advantage (HMO).
+  part_a_months: 12
+  part_b_months: 12
+  max_hmo_months: 0
+  # Someone who died mid-year qualifies if covered every month they were alive.
+  allow_through_death: true
