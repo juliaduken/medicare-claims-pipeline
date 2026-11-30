@@ -1,0 +1,13 @@
+# Bronze schema for DE-SynPUF pde files. All columns load as strings;
+# typing happens in silver. Column order matches the CMS CSV header.
+table: pde
+file_glob: "*_Prescription_Drug_Events_Sample_*.csv"
+columns:
+  - DESYNPUF_ID
+  - PDE_ID
+  - SRVC_DT
+  - PROD_SRVC_ID
+  - QTY_DSPNSD_NUM
+  - DAYS_SUPLY_NUM
+  - PTNT_PAY_AMT
+  - TOT_RX_CST_AMT
