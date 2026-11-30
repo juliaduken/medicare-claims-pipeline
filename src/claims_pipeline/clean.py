@@ -23,12 +23,16 @@ INT_RE = re.compile(r"(_MONS$|_NUM$|_CNT$|^SEGMENT$)")
 ICD9_RE = re.compile(r"ICD9_")
 # Identifiers that look numeric by name but must keep leading zeros.
 ID_COLS = {"PRVDR_NUM"}
+# Quantities that can be fractional, e.g. "210.000" units dispensed.
+DECIMAL_COLS = {"QTY_DSPNSD_NUM"}
 
 
 def column_type(name: str) -> str:
     """Return the silver type ('date', 'double', 'int', 'icd9' or 'string') for a column."""
     if name in ID_COLS:
         return "string"
+    if name in DECIMAL_COLS:
+        return "double"
     if DATE_RE.search(name):
         return "date"
     if MONEY_RE.search(name):
@@ -68,11 +72,23 @@ def cast_column(name: str) -> Column:
     return out.alias(name)
 
 
+def add_bene_year(df: DataFrame) -> DataFrame:
+    """Add BENE_YEAR to beneficiary rows, taken from the source file name.
+
+    The yearly summary files carry no year column, so without this a person whose
+    2008 and 2009 rows happen to match would be wrongly dropped as a duplicate.
+    """
+    if "BENE_BIRTH_DT" not in df.columns or "_source_file" not in df.columns:
+        return df
+    year = F.regexp_extract(F.col("_source_file"), r"(\d{4})_Beneficiary", 1).cast("int")
+    return df.withColumn("BENE_YEAR", year)
+
+
 def type_columns(df: DataFrame) -> DataFrame:
     """Apply silver typing to every data column; keep load metadata as-is."""
-    data_cols = [c for c in df.columns if c not in METADATA_COLS]
-    meta_cols = [F.col(c) for c in METADATA_COLS if c in df.columns]
-    return df.select(*[cast_column(c) for c in data_cols], *meta_cols)
+    data_cols = [c for c in df.columns if c not in METADATA_COLS and c != "BENE_YEAR"]
+    extra = [F.col(c) for c in ["BENE_YEAR", *METADATA_COLS] if c in df.columns]
+    return df.select(*[cast_column(c) for c in data_cols], *extra)
 
 
 def drop_exact_duplicates(df: DataFrame) -> tuple[DataFrame, int]:
@@ -104,7 +120,7 @@ def keep_first_segment(df: DataFrame) -> tuple[DataFrame, int]:
 
 def clean(df: DataFrame) -> tuple[DataFrame, dict[str, int]]:
     """Full silver cleaning for one bronze table. Returns (df, counts for QC)."""
-    typed = type_columns(df)
+    typed = type_columns(add_bene_year(df))
     deduped, n_dupes = drop_exact_duplicates(typed)
     final, n_segments = keep_first_segment(deduped)
     counts = {

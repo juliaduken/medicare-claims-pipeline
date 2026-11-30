@@ -14,6 +14,7 @@ def test_column_type_rules() -> None:
     assert clean.column_type("ICD9_DGNS_CD_1") == "icd9"
     assert clean.column_type("PRVDR_NUM") == "string"  # an ID, keeps leading zeros
     assert clean.column_type("DAYS_SUPLY_NUM") == "int"
+    assert clean.column_type("QTY_DSPNSD_NUM") == "double"
     assert clean.column_type("DESYNPUF_ID") == "string"
 
 
@@ -49,3 +50,17 @@ def test_keep_first_segment(spark) -> None:
     assert dropped == 1
     assert sorted(r.CLM_ID for r in out.collect()) == ["c1", "c2"]
     assert out.where("CLM_ID = 'c1'").first().SEGMENT == 1
+
+
+def test_identical_bene_rows_in_different_years_are_kept(spark) -> None:
+    df = spark.createDataFrame(
+        [
+            ("A", "19400101", "DE1_0_2008_Beneficiary_Summary_File_Sample_11.csv"),
+            ("A", "19400101", "DE1_0_2009_Beneficiary_Summary_File_Sample_11.csv"),
+            ("A", "19400101", "DE1_0_2009_Beneficiary_Summary_File_Sample_11.csv"),
+        ],
+        ["DESYNPUF_ID", "BENE_BIRTH_DT", "_source_file"],
+    )
+    out, counts = clean.clean(df)
+    assert sorted(r.BENE_YEAR for r in out.collect()) == [2008, 2009]
+    assert counts["exact_duplicates_dropped"] == 1
