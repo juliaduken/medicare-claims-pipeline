@@ -54,6 +54,15 @@ All known warnings are explained in the decision log.
 
 See [`docs/performance.md`](docs/performance.md). Doubling the data (2 samples, 9.5M carrier claims) added only 16 to 26% to run time. Removing repeated recomputation in silver (5 counts down to 1 extra pass) cut that step from **2m37s to 1m52s (-29%)**.
 
+## Findings
+
+*Synthetic data (CMS DE-SynPUF): these show the pipeline works end to end, not real Medicare statistics.* 2008 to 2009 analytic cohort, samples 1 and 2. Notebook: `05_findings`.
+
+- **Readmissions rise with illness burden:** the 30-day readmission rate goes from 2.0% with no chronic conditions to 14.1% with 6 or more.
+- **Spending climbs steeply:** average annual FFS payment goes from $347 to $14,793 over the same range.
+- **Spending is concentrated:** the top 10% of beneficiaries account for 57% of FFS spending, and the bottom 20% for almost none.
+![Readmission rate by chronic condition count](docs/img/readmit_by_cc.png)
+
 ## Run it yourself
 
 1. Create a free [Databricks Free Edition](https://www.databricks.com/learn/free-edition) workspace. Create catalog `medicare` with schemas `bronze`, `silver`, `gold` and a volume `bronze.raw`.
