@@ -15,3 +15,12 @@ readmission:
   window_days: 30
   # Index stays discharged in the last window_days of the data can't be followed up.
   data_end: "2010-12-31"
+
+qc:
+  # Every date in the data should fall inside the DE-SynPUF years.
+  min_date: "2008-01-01"
+  max_date: "2010-12-31"
+  # Fraction of rows allowed to be null in a required column before a warning.
+  max_null_fraction: 0.0
+  # A yearly average that moves more than this fraction vs. the prior year is a warning.
+  drift_threshold: 0.25
