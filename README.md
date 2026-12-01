@@ -9,6 +9,12 @@ A reproducible PySpark pipeline on Databricks that turns raw CMS Medicare claims
 
 It takes the public CMS DE-SynPUF files (synthetic Medicare fee-for-service claims for 2008 to 2010) and builds one clean row per beneficiary per year: enrollment, chronic conditions, hospital stays, 30-day readmissions, and spending by setting. Every step is checked: row counts must reconcile, keys must be unique, and unusual patterns are flagged in a QC report. The whole thing runs from one command, and business rules live in a config file rather than in code.
 
+## How this was built
+
+Most of the coding in this project was done by Claude, an AI coding assistant. My goal was to learn Databricks and work through a production-style claims pipeline end to end, mirroring the kind of work my collaborators engage in. I also wanted to better understand how claims data is structured and how the pieces fit together.
+
+My part: I wrote the project spec, ran and debugged every step on Databricks and Windows, validated each layer's outputs against expectations, and made or approved the analytic decisions logged in docs/decisions.md (segment handling, transfer vs. readmission, QC tolerances). 
+
 ## Architecture
 
 ```
