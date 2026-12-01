@@ -26,7 +26,7 @@ resources:
           notebook_task: {notebook_path: ./notebooks/03_gold.ipynb}
         - task_key: qc
           depends_on: [{task_key: gold}]
-          notebook_task: {notebook_path: 04_qc_report.ipynb}
+          notebook_task: {notebook_path: ./notebooks/04_qc_report.ipynb}
 
 targets:
   dev:
