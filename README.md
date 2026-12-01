@@ -18,21 +18,21 @@ My part: I wrote the project spec, ran and debugged every step on Databricks and
 ## Architecture
 
 ```mermaid
-flowchart TD
-    A["CMS DE-SynPUF CSVs<br/>Unity Catalog Volume"] -->|"ingest.py<br/>explicit schemas"| B
-    subgraph B["🥉 Bronze: raw copy"]
-        B1[beneficiary] ~~~ B2[carrier] ~~~ B3[inpatient] ~~~ B4[outpatient] ~~~ B5[pde]
-    end
-    B -->|"clean.py · reshape.py<br/>types, dedup, segments"| C
-    subgraph C["🥈 Silver: cleaned"]
-        C1[5 typed tables] ~~~ C2[claim_dx · claim_px]
-    end
-    C -->|"enrollment · stays · utilization<br/>rules from config/rules.yaml"| D
-    subgraph D["🥇 Gold: analysis-ready"]
-        D1[bene_year] ~~~ D2[ip_stays + readmissions] ~~~ D3[bene_year_analytic]
-    end
-    D --> Q{{"QC suite<br/>errors stop the job"}}
-    Q --> R[(qc_results)]
+flowchart LR
+    A[("CMS CSVs<br/>UC Volume")] -->|ingest| B["🥉 <b>Bronze</b><br/>5 raw tables"]
+    B -->|"clean · reshape"| C["🥈 <b>Silver</b><br/>typed + claim_dx/px"]
+    C -->|"enrollment · stays<br/>utilization"| D["🥇 <b>Gold</b><br/>bene_year · ip_stays<br/>analytic file"]
+    D --> Q{{"✅ <b>QC</b><br/>errors stop job"}}
+    R[/"config/rules.yaml"/] -.-> D
+    R -.-> Q
+    classDef bronze fill:#f3e0cc,stroke:#a0522d,color:#000
+    classDef silver fill:#e8e8e8,stroke:#777,color:#000
+    classDef gold fill:#fff2b3,stroke:#b8860b,color:#000
+    classDef qc fill:#d9f2e0,stroke:#2e8b57,color:#000
+    class B bronze
+    class C silver
+    class D gold
+    class Q qc
 ```
 
 Orchestrated as a 4-task Databricks Asset Bundle job (`databricks.yml`) on serverless compute.
