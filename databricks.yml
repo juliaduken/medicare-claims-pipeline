@@ -7,11 +7,14 @@ sync:
     - "**/__pycache__"
     - .pytest_cache
     - .ruff_cache
-    
+
 resources:
   jobs:
     claims_pipeline:
       name: claims-pipeline-end-to-end
+      parameters:
+        - name: samples
+          default: "1"
       tasks:
         - task_key: ingest
           notebook_task: {notebook_path: 01_ingest.ipynb}
