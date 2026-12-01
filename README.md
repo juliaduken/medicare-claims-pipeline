@@ -18,19 +18,23 @@ My part: I wrote the project spec, ran and debugged every step on Databricks and
 ## Architecture
 
 ```
-CMS CSVs (Unity Catalog Volume)
-        │  ingest.py: explicit schemas, all strings, load metadata
-        ▼
-BRONZE  beneficiary · carrier · inpatient · outpatient · pde      (raw copy)
-        │  clean.py / reshape.py: types, dates, ICD-9 cleanup, dedup, segments
-        ▼
-SILVER  5 cleaned tables + claim_dx (22M rows) + claim_px + qc_results
-        │  enrollment.py · stays.py · utilization.py, driven by config/rules.yaml
-        ▼
-GOLD    bene_year · ip_stays (readmissions) · bene_year_analytic
-        │  qc/suite.py: keys, nulls, date ranges, orphans, year-over-year drift
-        ▼
-QC REPORT (fails the job on errors, logs warnings)
+```mermaid
+flowchart TD
+    A["CMS DE-SynPUF CSVs<br/>Unity Catalog Volume"] -->|"ingest.py<br/>explicit schemas"| B
+    subgraph B["🥉 Bronze: raw copy"]
+        B1[beneficiary] ~~~ B2[carrier] ~~~ B3[inpatient] ~~~ B4[outpatient] ~~~ B5[pde]
+    end
+    B -->|"clean.py · reshape.py<br/>types, dedup, segments"| C
+    subgraph C["🥈 Silver: cleaned"]
+        C1[5 typed tables] ~~~ C2[claim_dx · claim_px]
+    end
+    C -->|"enrollment · stays · utilization<br/>rules from config/rules.yaml"| D
+    subgraph D["🥇 Gold: analysis-ready"]
+        D1[bene_year] ~~~ D2[ip_stays + readmissions] ~~~ D3[bene_year_analytic]
+    end
+    D --> Q{{"QC suite<br/>errors stop the job"}}
+    Q --> R[(qc_results)]
+```
 ```
 
 Orchestrated as a 4-task Databricks Asset Bundle job (`databricks.yml`) on serverless compute.
