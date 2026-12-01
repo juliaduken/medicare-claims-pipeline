@@ -1,5 +1,6 @@
 import datetime as dt
 import sys
+
 import pytest
 
 from claims_pipeline import clean
@@ -66,6 +67,7 @@ def test_identical_bene_rows_in_different_years_are_kept(spark) -> None:
     out, counts = clean.clean(df)
     assert sorted(r.BENE_YEAR for r in out.collect()) == [2008, 2009]
     assert counts["exact_duplicates_dropped"] == 1
+
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Spark table writes need winutils on Windows")
 def test_clean_and_write_matches_clean_counts(spark) -> None:
