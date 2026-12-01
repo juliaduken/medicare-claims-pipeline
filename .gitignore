@@ -1,4 +1,5 @@
 \.venv
+data/
 \.databricks
 spark-warehouse/
 __pycache__/
