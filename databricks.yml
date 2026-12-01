@@ -1,6 +1,13 @@
 bundle:
   name: claims-pipeline
 
+sync:
+  exclude:
+    - .venv
+    - "**/__pycache__"
+    - .pytest_cache
+    - .ruff_cache
+    
 resources:
   jobs:
     claims_pipeline:
