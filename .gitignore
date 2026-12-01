@@ -1,2 +1,4 @@
 \.venv
 \.databricks
+spark-warehouse/
+__pycache__/

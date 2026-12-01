@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import re
 
-from pyspark.sql import Column, DataFrame
+from pyspark.sql import Column, DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 METADATA_COLS = ["_source_file", "_ingested_at"]
@@ -105,17 +105,21 @@ def keep_first_segment(df: DataFrame) -> tuple[DataFrame, int]:
     Decision (see docs/decisions.md): in DE-SynPUF, later segments repeat the claim
     header, so silver keeps segment 1 and logs how many extra segments were dropped.
     """
+    out = first_segment(df)
+    return out, df.count() - out.count()
+
+
+def first_segment(df: DataFrame) -> DataFrame:
+    """One row per claim, the lowest SEGMENT (no counting). Non-claim tables pass through."""
     if "SEGMENT" not in df.columns:
-        return df, 0
+        return df
     first = df.groupBy("CLM_ID").agg(F.min("SEGMENT").alias("_min_seg"))
-    out = (
+    return (
         df.join(first, "CLM_ID")
         .where(F.col("SEGMENT") == F.col("_min_seg"))
         .drop("_min_seg")
         .dropDuplicates(["CLM_ID"])
     )
-    before = df.count()
-    return out, before - out.count()
 
 
 def clean(df: DataFrame) -> tuple[DataFrame, dict[str, int]]:
@@ -130,3 +134,28 @@ def clean(df: DataFrame) -> tuple[DataFrame, dict[str, int]]:
         "silver_rows": final.count(),
     }
     return final, counts
+
+
+def clean_and_write(spark: SparkSession, source: str, target: str) -> dict[str, int]:
+    """Clean one bronze table, save it, and return QC counts with as few passes as possible.
+
+    clean() counts the full transform 5 times, and each count re-runs every shuffle,
+    because Spark is lazy. Here the transform runs once for the write, once for the
+    post-dedup count, and the bronze and silver counts come from Delta metadata.
+    """
+    bronze = spark.table(source)
+    typed = type_columns(add_bene_year(bronze))
+    data_cols = [c for c in typed.columns if c not in METADATA_COLS]
+    deduped = typed.dropDuplicates(data_cols)
+    final = first_segment(deduped)
+    final.write.mode("overwrite").option("overwriteSchema", True).saveAsTable(target)
+
+    bronze_rows = bronze.count()
+    after_dedup = deduped.count()
+    silver_rows = spark.table(target).count()
+    return {
+        "bronze_rows": bronze_rows,
+        "exact_duplicates_dropped": bronze_rows - after_dedup,
+        "extra_segments_dropped": after_dedup - silver_rows,
+        "silver_rows": silver_rows,
+    }

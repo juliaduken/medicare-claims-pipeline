@@ -1,4 +1,6 @@
 import datetime as dt
+import sys
+import pytest
 
 from claims_pipeline import clean
 
@@ -64,3 +66,24 @@ def test_identical_bene_rows_in_different_years_are_kept(spark) -> None:
     out, counts = clean.clean(df)
     assert sorted(r.BENE_YEAR for r in out.collect()) == [2008, 2009]
     assert counts["exact_duplicates_dropped"] == 1
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Spark table writes need winutils on Windows")
+def test_clean_and_write_matches_clean_counts(spark) -> None:
+    rows = [
+        ("A", "c1", "1", "100", "20080105"),
+        ("A", "c1", "1", "100", "20080105"),  # exact duplicate
+        ("A", "c1", "2", "100", "20080105"),  # extra segment
+        ("B", "c2", "1", "50", "20090301"),
+    ]
+    cols = ["DESYNPUF_ID", "CLM_ID", "SEGMENT", "CLM_PMT_AMT", "CLM_FROM_DT"]
+    spark.createDataFrame(rows, cols).createOrReplaceTempView("bronze_fixture")
+    spark.sql("DROP TABLE IF EXISTS silver_fixture")
+    counts = clean.clean_and_write(spark, "bronze_fixture", "silver_fixture")
+    _, expected = clean.clean(spark.table("bronze_fixture"))
+    assert counts == expected
+    assert counts == {
+        "bronze_rows": 4,
+        "exact_duplicates_dropped": 1,
+        "extra_segments_dropped": 1,
+        "silver_rows": 2,
+    }
