@@ -3,8 +3,11 @@ Name: claims-pipeline
 Version: 0.1.0
 Summary: Databricks lakehouse pipeline for Medicare FFS claims (CMS DE-SynPUF)
 Requires-Python: >=3.11
+License-File: LICENSE
 Requires-Dist: pyyaml
 Provides-Extra: dev
 Requires-Dist: ruff; extra == "dev"
 Requires-Dist: pytest; extra == "dev"
 Requires-Dist: pyspark; extra == "dev"
+Requires-Dist: pre-commit; extra == "dev"
+Dynamic: license-file

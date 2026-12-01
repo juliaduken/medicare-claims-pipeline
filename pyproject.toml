@@ -6,7 +6,7 @@ requires-python = ">=3.11"
 dependencies = ["pyyaml"]
 
 [project.optional-dependencies]
-dev = ["ruff", "pytest", "pyspark"]
+dev = ["ruff", "pytest", "pyspark", "pre-commit"]
 
 [build-system]
 requires = ["setuptools>=68"]
