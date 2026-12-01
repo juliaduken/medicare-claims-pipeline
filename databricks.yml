@@ -1,0 +1,24 @@
+bundle:
+  name: claims-pipeline
+
+resources:
+  jobs:
+    claims_pipeline:
+      name: claims-pipeline-end-to-end
+      tasks:
+        - task_key: ingest
+          notebook_task: {notebook_path: 01_ingest.ipynb}
+        - task_key: silver
+          depends_on: [{task_key: ingest}]
+          notebook_task: {notebook_path: 02_silver.ipynb}
+        - task_key: gold
+          depends_on: [{task_key: silver}]
+          notebook_task: {notebook_path: 03_gold.ipynb}
+        - task_key: qc
+          depends_on: [{task_key: gold}]
+          notebook_task: {notebook_path: 04_qc_report.ipynb}
+
+targets:
+  dev:
+    default: true
+    mode: development
