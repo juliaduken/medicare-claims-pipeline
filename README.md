@@ -17,7 +17,6 @@ My part: I wrote the project spec, ran and debugged every step on Databricks and
 
 ## Architecture
 
-```
 ```mermaid
 flowchart TD
     A["CMS DE-SynPUF CSVs<br/>Unity Catalog Volume"] -->|"ingest.py<br/>explicit schemas"| B
@@ -34,7 +33,6 @@ flowchart TD
     end
     D --> Q{{"QC suite<br/>errors stop the job"}}
     Q --> R[(qc_results)]
-```
 ```
 
 Orchestrated as a 4-task Databricks Asset Bundle job (`databricks.yml`) on serverless compute.
